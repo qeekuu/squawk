@@ -1,4 +1,11 @@
 // SPDX-License-Identifier: Apache-2.0
+//
+// Where a diagnostic points in a source text: a byte range, a range of
+// lines and columns, whole lines, or the file as a whole. Lines and columns
+// count from 1, and a column counts bytes, as in the Goose compiler's own
+// diagnostics (docs/command_line.md §6).
+
+namespace squawk;
 
 import std;
 
@@ -24,12 +31,18 @@ fn format_loc(out: u8[>..]&, loc: Loc) {
     }
 }
 
-fn main() {
-    let locs: Loc[] = [Loc.Bytes { start: 14, len: 5 }, Loc.Range { line: 3, col: 1, end_line: 3, end_col: 6 }, Loc.Lines { first: 3, last: 3 }, Loc.Lines { first: 3, last: 5 }, Loc.File];
+fn line_col(text: u8[:], offset: i64) -> i64, i64 {
+    let end = min(offset, text.len);
+    var line_number = 1;
+    var line_start = 0;
 
-    for l in locs {
-        var out: u8[>..] = [];
-        format_loc(out, l);
-        print(out);
+    for i in end {
+        if text[i] == '\n' {
+            line_number++;
+            line_start = i + 1;
+        }
     }
+    let col = end - line_start + 1;
+
+    return line_number, col;
 }

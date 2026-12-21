@@ -1,27 +1,11 @@
 // SPDX-License-Identifier: Apache-2.0
 
-import std;
+import squawk from "..";
 
 var failures = 0;
 
-fn line_col(text: u8[:], offset: i64) -> i64, i64 {
-    let end = min(offset, text.len);
-    var line_number = 1;
-    var line_start = 0;
-
-    for i in end {
-        if text[i] == '\n' {
-            line_number++;
-            line_start = i + 1;
-        }
-    }
-    let col = end - line_start + 1;
-
-    return line_number, col;
-}
-
 fn check(text: u8[:], offset: i64, want_line: i64, want_col: i64) {
-    let line, col = line_col(text, offset);
+    let line, col = squawk::line_col(text, offset);
     if line != want_line || col != want_col {
         print("FAIL \"", text, "\" ", offset, ": got ", line, ":", col, ", want ", want_line, ":", want_col);
         failures++;
