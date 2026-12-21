@@ -37,6 +37,8 @@ fn main() {
     check("żó\nx", 5, 2, 1);
     check("ab", 100, 1, 3);
 
+    check("ab\r\ncd", 4, 2, 1);
+
     if failures > 0 {
         exit(1);
     } else {
