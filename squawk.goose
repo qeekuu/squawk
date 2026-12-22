@@ -10,4 +10,5 @@ import loc;
 import diag;
 import source;
 import sanitize;
+import collect;
 import render.text;

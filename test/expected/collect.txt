@@ -1,0 +1,6 @@
+0
+0
+1
+warning: careful
+error: length 9
+error: second
