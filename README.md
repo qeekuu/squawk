@@ -15,45 +15,97 @@ in the same format the Goose compiler uses for its own errors.
 
 ---
 
-> **Status: early development.** There is no usable code here yet. The output and API below show the design and may change before v0.1.
+> **Status: early development.** v0.1 works and is used by [tabfmt](https://github.com/qeekuu/tabfmt), but the API may still change before v1.0.
 
 ## Why
 
 Goose programs tend to build error messages by hand, each in its own way, and the position of the error often gets lost inside a string such as `"at byte 5"`. squawk keeps the position as data and prints it in a form Goose users already know.
 
-## What it will look like
+## Example
 
-A guitar tab checker reports a line of the wrong length:
-
-```
-song.txt:5: error: tab line has length 9, expected 10
-    D|--2---|
-    ^~~~~~~~~ this line
-song.txt:2: note: block starts here
-    e|---0---|
-```
-
-The code behind it:
+A guitar tab checker finds a line of the wrong length:
 
 ```goose
-var diags = squawk::Diagnostics { .. };
+import squawk from "qeekuu/squawk@v0.1.0";
+import os;
 
-diags.error(squawk::Diagnostic {
-    message: str("tab line has length ", line.len, ", expected ", expected),
-    labels: [
+fn main() {
+    let text = "[Verse]\ne|---0----|\nB|---1----|\nG|---0----|\nD|--2---|\n";
+    var diags = squawk::Diagnostics { .. };
+
+    diags.error("length 9, expected 10", [
         squawk::at_line(5, "this line"),
         squawk::at_line(2, "block starts here", false),
-    ],
-});
+    ]);
 
-diags.emit([squawk::Source { name: path, text: text }]);
-exit(diags.exit_code());
+    diags.emit([squawk::Source { name: "song.txt", text: text }]);
+    exit(diags.exit_code());
+}
 ```
+
+It prints this to stderr and exits with code 1:
+
+```
+song.txt:5: error: length 9, expected 10
+D|--2---|
+^~~~~~~~~ this line
+  song.txt:2: block starts here
+```
+
+## Install
+
+Add one line to the main file of your program:
+
+```goose
+import squawk from "qeekuu/squawk@v0.1.0";
+```
+
+The compiler fetches the package with git the first time you run or build the program.
+
+## API
+
+### Collecting diagnostics
+
+Create a collector with `var diags = squawk::Diagnostics { .. };`, then:
+
+| Call | What it does |
+|---|---|
+| `diags.error(message, labels)` | Adds an error. `labels` may be left out. |
+| `diags.warning(message, labels)` | Adds a warning, which does not affect the exit code. |
+| `diags.emit([source])` | Prints everything collected to stderr, in order. |
+| `diags.exit_code()` | Returns 1 if there were errors, otherwise 0. |
+
+For a help line, pass a whole `Diagnostic`:
+
+```goose
+diags.error(squawk::Diagnostic {
+    message: "length 9, expected 10",
+    help:    "make every line of the block the same length",
+    labels:  [squawk::at_line(5, "this line")],
+});
+```
+
+A `Source` is the name and the text of the file the labels point into. v0.1 reports on one file at a time.
+
+### Pointing at a place
+
+| Call | Points at |
+|---|---|
+| `at_line(line)` | a whole line, counted from 1 |
+| `at_lines(first, last)` | several lines; the first one is shown |
+| `at_bytes(start, len)` | a range of bytes, counted from 0 |
+| `at_slice(text, part)` | a slice of `text`, such as one from `each_split`; `text` must be the array itself, not a slice of it |
+
+Each takes two more arguments: a note to print next to the place, and `primary`. The primary label is shown with its line of source. A label with `primary` set to `false` is listed below it with its file and line.
+
+### Stopping at once
+
+`squawk::fatal(message)` prints `error: message` to stderr and exits with code 2, for problems such as a file that cannot be read. Pass another exit code as the second argument.
 
 ## Design
 
-- **Compiler format.** Text output follows `goose` itself, and JSON output will use the schema of `goose check --diagnostics json`, so tools that read one can read the other.
-- **Positions as data.** A label points at a byte range, a line and column range, or whole lines.
+- **Compiler format.** Each message follows the layout `goose` itself uses, and JSON output will use the schema of `goose check --diagnostics json`, so tools that read one can read the other.
+- **Positions as data.** A label points at a range of bytes or at whole lines, and squawk works out the line and column.
 - **Errors and warnings are collected**, then printed to stderr together, with an exit code to match.
 - **Safe output.** Control characters from the input are escaped before they reach the terminal.
 - **No dependencies.** The core uses only the standard library and no FFI, so it works under `goose run`.
@@ -62,12 +114,12 @@ squawk does not define an error type or propagate errors. Goose already has `ret
 
 ## Roadmap
 
-- [ ] **v0.1**: positions, text output, collecting errors and warnings
+- [x] **v0.1**: positions, text output, collecting errors and warnings
 - [ ] **v0.2**: JSON output, colors
 - [ ] **v0.3**: adapters for errors from other libraries, such as the standard `csv` module
 - [ ] **v0.4**: graphical output with several labels per line
 
-The first user will be [tabfmt](https://github.com/qeekuu/tabfmt), a guitar tab tool.
+The first user is [tabfmt](https://github.com/qeekuu/tabfmt), a guitar tab tool.
 
 ## Compiler version
 
