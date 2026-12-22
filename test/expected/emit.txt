@@ -1,0 +1,6 @@
+song.txt:2: error: length 9, expected 10
+B|--1---|
+^~~~~~~~~ this line
+song.txt:1: warning: no title
+e|---0---|
+^~~~~~~~~~

@@ -1,11 +1,15 @@
 // SPDX-License-Identifier: Apache-2.0
 //
 // Collects the diagnostics of one run: a program adds errors and warnings
-// to a Diagnostics as it finds them, and exits with exit_code at the end.
+// to a Diagnostics as it finds them, prints them all with emit, and exits
+// with exit_code at the end.
 
 namespace squawk;
 
+import os;
 import diag;
+import source;
+import render.text;
 
 root struct Diagnostics {
     items:  Diagnostic[>..] = [],
@@ -28,4 +32,22 @@ fn exit_code(diags: const Diagnostics&) -> i64 {
         return 1;
     }
     return 0;
+}
+
+// Prints every diagnostic to stderr, in the order they were added, as one write.
+fn emit(diags: const Diagnostics&, sources: const Source[:]) {
+    var out: u8[>..] = [];
+    for d in diags.items {
+        render(out, d, sources);
+    }
+    write_stderr(out);
+}
+
+// Reports an error that stops the program, such as a file that cannot be
+// read, and exits with code. Like exit, it never returns.
+fn fatal(message: const u8[:], code: i64 = 2) {
+    let d = Diagnostic { message: str(message) };
+    let text = str(d, "\n");
+    write_stderr(text);
+    exit(code);
 }

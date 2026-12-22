@@ -1,0 +1,3 @@
+before
+error: cannot read song.txt
+exit code 2
