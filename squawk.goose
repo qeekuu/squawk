@@ -8,3 +8,4 @@ namespace squawk;
 
 import loc;
 import diag;
+import source;
