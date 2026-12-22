@@ -8,10 +8,23 @@ namespace squawk;
 
 import loc;
 
+enum Severity {
+    Error,
+    Warning,
+    Note,
+}
+
 struct Label {
     loc:     Loc,
     primary: bool = true,
     text:    u8[] = "",
+}
+
+struct Diagnostic {
+    severity: Severity = Severity.Error,
+    message:  u8[],
+    help:     u8[]    = "",
+    labels:   Label[] = [],
 }
 
 fn at_line(line: i64, text: const u8[:] = "", primary: bool = true) -> Label {

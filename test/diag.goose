@@ -11,4 +11,12 @@ fn main() {
     text.append("ab\n\ncd");
     print(squawk::at_slice(text, text[4..6], "cd"));
     print(squawk::at_slice(text, text[3..3]));
+
+    let d = squawk::Diagnostic {
+        message: "length 9, expected 10",
+        labels:  [squawk::at_line(5, "this line"), squawk::at_line(2)],
+    };
+
+    print(d);
+    print(squawk::Diagnostic { message: "no labels" });
 }
