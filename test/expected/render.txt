@@ -1,0 +1,21 @@
+^~~~~~~~~ this line
+    ^
+	    ^ x
+    ^~~~~~
+5 6 / 1 10 / 3 10
+song.txt:5: error: length 9, expected 10
+D|--2---|
+^~~~~~~~~ this line
+song.txt:5: error: fret out of range
+D|--2---|
+    ^
+song.txt: error: cannot read file
+warning: something went wrong
+song.txt:5: error: length 9, expected 10
+D|--2---|
+^~~~~~~~~ this line
+  song.txt:2: block starts here
+  help: make every line of the block the same length
+tab.txt:1: error: unexpected \x1b[2J
+x\x1b[2Jy := 5
+        ^ here
