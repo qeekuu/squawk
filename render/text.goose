@@ -90,12 +90,7 @@ fn render(out: u8[>..]&, diag: const Diagnostic&, sources: const Source[:]) {
         }
     }
 
-    let name = match diag.severity {
-        Error => "error",
-        Warning => "warning",
-        Note => "note",
-    };
-    format(out, name, ": ");
+    format(out, diag.severity, ": ");
     sanitize(out, diag.message);
     out.push('\n');
 

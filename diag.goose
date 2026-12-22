@@ -7,6 +7,7 @@
 namespace squawk;
 
 import loc;
+import sanitize;
 
 enum Severity {
     Error,
@@ -63,4 +64,18 @@ fn at_slice(src, part: const u8[:], text: const u8[:] = "", primary: bool = true
         primary: primary,
         text:    str(text),
     };
+}
+
+fn format(out: u8[>..]&, s: Severity) {
+    let name = match s {
+        Error => "error",
+        Warning => "warning",
+        Note => "note",
+    };
+    out.append(name);
+}
+
+fn format(out: u8[>..]&, d: const Diagnostic&) {
+    format(out, d.severity, ": ");
+    sanitize(out, d.message);
 }

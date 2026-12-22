@@ -17,6 +17,11 @@ fn main() {
         labels:  [squawk::at_line(5, "this line"), squawk::at_line(2)],
     };
 
+    // print and str use squawk's own format: "severity: message".
     print(d);
+    print(str("got: ", d));
     print(squawk::Diagnostic { message: "no labels" });
+
+    let w = squawk::Diagnostic { severity: squawk::Severity.Warning, message: "careful" };
+    print(w);
 }
