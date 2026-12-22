@@ -7,3 +7,4 @@
 namespace squawk;
 
 import loc;
+import diag;
