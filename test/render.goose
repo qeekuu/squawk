@@ -5,17 +5,38 @@ import os;
 
 fn main() {
     var out: u8[>..] = [];
+
+    // underline: a whole line with a label, one character, a tab before the
+    // place, and a column range over letters of two bytes each.
+    squawk::underline(out, "D|--2---|", 1, 10, "this line");
+    squawk::underline(out, "D|--2---|", 5, 6, "");
+    squawk::underline(out, "\tlet x = 1;", 6, 7, "x");
+    squawk::underline(out, "x = \"żółw\";", 5, 14, "");
+
+    // columns: where each kind of location starts and ends on its line.
+    let code = "ab\nD|--2---|\n";
+    let c1, e1 = squawk::columns(squawk::Loc.Bytes { start: 7, len: 1 }, code, "D|--2---|");
+    let c2, e2 = squawk::columns(squawk::Loc.Lines { first: 2, last: 2 }, code, "D|--2---|");
+    let c3, e3 = squawk::columns(squawk::Loc.Range { line: 2, col: 3, end_line: 4, end_col: 2 }, code, "D|--2---|");
+    format(out, c1, " ", e1, " / ", c2, " ", e2, " / ", c3, " ", e3, "\n");
     let sources = [squawk::Source {
         name: "song.txt",
         text: "[Intro]\ne|---0---|\nB|---1---|\nG|---0---|\nD|--2---|\n",
     }];
 
-    // A whole line: "file:line: error: message", then the line itself.
+    // A whole line: "file:line: error: message", the line, and its underline.
     let at_line = squawk::Diagnostic {
         message: "length 9, expected 10",
-        labels:  [squawk::at_line(5)],
+        labels:  [squawk::at_line(5, "this line")],
     };
     squawk::render(out, at_line, sources);
+
+    // A few bytes: only that place is underlined, here the fret "2".
+    let at_bytes = squawk::Diagnostic {
+        message: "fret out of range",
+        labels:  [squawk::at_bytes(45, 1)],
+    };
+    squawk::render(out, at_bytes, sources);
 
     // The file as a whole: no line number.
     let whole_file = squawk::Diagnostic {

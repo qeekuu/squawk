@@ -6,6 +6,7 @@
 
 namespace squawk;
 
+import std;
 import loc;
 import diag;
 import source;
@@ -20,6 +21,51 @@ fn first_line(loc: Loc, text: const u8[:]) -> i64 {
         },
         File => { return -1 },
     }
+}
+
+fn underline(out: u8[>..]&, line: const u8[:], col: i64, end_col: i64, text: const u8[:]) {
+    for b in line[..col - 1] {
+        if b == '\t' {
+            out.push('\t');
+        } else if (b & 0xC0) != 0x80 {
+            out.push(' ');
+        }
+    }
+
+    var chars = 0;
+
+    for b in line[col - 1..end_col - 1] {
+        if (b & 0xC0) != 0x80 {
+            chars++;
+        }
+    }
+    out.push('^');
+
+    for i in chars - 1 {
+        out.push('~');
+    }
+
+    if text.len > 0 {
+        format(out, " ", text);
+    }
+    out.push('\n');
+}
+
+fn columns(loc: Loc, text: const u8[:], line: const u8[:]) -> i64, i64 {
+    match loc {
+        Lines l => { return 1, line.len + 1; },
+        Range r => {
+            if r.end_line == r.line {
+                return r.col, min(r.end_col, line.len + 1);
+            }
+            return r.col, line.len + 1;
+        },
+        Bytes b => {
+            let l, col = line_col(text, b.start);
+            return col, min(col + b.len, line.len + 1);
+        },
+        File => { return 1, 1; },
+    };
 }
 
 fn render(out: u8[>..]&, diag: const Diagnostic&, sources: const Source[:]) {
@@ -44,6 +90,14 @@ fn render(out: u8[>..]&, diag: const Diagnostic&, sources: const Source[:]) {
     format(out, name, ": ", diag.message, "\n");
 
     if line != -1 {
-        format(out, line_text(sources[0].text, line), "\n");
+        let code = line_text(sources[0].text, line);
+        format(out, code, "\n");
+        for l in diag.labels {
+            if l.primary {
+                let col, end_col = columns(l.loc, sources[0].text, code);
+                underline(out, code, col, end_col, l.text);
+                break;
+            }
+        }
     }
 }
