@@ -27,6 +27,15 @@ fn warning(diags: Diagnostics&, d: Diagnostic) {
     diags.items.push(copy(d));
 }
 
+// The short forms, for a diagnostic that is only a message and its labels.
+fn error(diags: Diagnostics&, message: const u8[:], labels: Label[] = []) {
+    diags.error(Diagnostic { message: str(message), labels: copy(labels) });
+}
+
+fn warning(diags: Diagnostics&, message: const u8[:], labels: Label[] = []) {
+    diags.warning(Diagnostic { message: str(message), labels: copy(labels) });
+}
+
 fn exit_code(diags: const Diagnostics&) -> i64 {
     if diags.errors > 0 {
         return 1;
@@ -34,10 +43,14 @@ fn exit_code(diags: const Diagnostics&) -> i64 {
     return 0;
 }
 
-// Prints every diagnostic to stderr, in the order they were added, as one write.
+// Prints every diagnostic to stderr, in the order they were added, with an
+// empty line between them, as one write.
 fn emit(diags: const Diagnostics&, sources: const Source[:]) {
     var out: u8[>..] = [];
     for d in diags.items {
+        if out.len > 0 {
+            out.push('\n');
+        }
         render(out, d, sources);
     }
     write_stderr(out);

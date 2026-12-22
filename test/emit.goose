@@ -9,13 +9,7 @@ fn main() {
     // Nothing collected yet, so this prints nothing.
     diags.emit([squawk::Source { name: "song.txt", text: text }]);
 
-    diags.error(squawk::Diagnostic {
-        message: "length 9, expected 10",
-        labels:  [squawk::at_line(2, "this line")],
-    });
-    diags.warning(squawk::Diagnostic {
-        message: "no title",
-        labels:  [squawk::at_line(1)],
-    });
+    diags.error("length 9, expected 10", [squawk::at_line(2, "this line")]);
+    diags.warning("no title", [squawk::at_line(1)]);
     diags.emit([squawk::Source { name: "song.txt", text: text }]);
 }
