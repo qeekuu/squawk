@@ -19,6 +19,7 @@ fn main() {
     let c2, e2 = squawk::columns(squawk::Loc.Lines { first: 2, last: 2 }, code, "D|--2---|");
     let c3, e3 = squawk::columns(squawk::Loc.Range { line: 2, col: 3, end_line: 4, end_col: 2 }, code, "D|--2---|");
     format(out, c1, " ", e1, " / ", c2, " ", e2, " / ", c3, " ", e3, "\n");
+
     let sources = [squawk::Source {
         name: "song.txt",
         text: "[Intro]\ne|---0---|\nB|---1---|\nG|---0---|\nD|--2---|\n",
@@ -51,6 +52,17 @@ fn main() {
         message:  "something went wrong",
     };
     squawk::render(out, no_label, []);
+
+    // A second place that explains the first, and advice on what to do.
+    let with_notes = squawk::Diagnostic {
+        message: "length 9, expected 10",
+        help:    "make every line of the block the same length",
+        labels: [
+            squawk::at_line(5, "this line"),
+            squawk::at_line(2, "block starts here", false),
+        ],
+    };
+    squawk::render(out, with_notes, sources);
 
     write_stdout(out);
 }

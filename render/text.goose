@@ -100,4 +100,19 @@ fn render(out: u8[>..]&, diag: const Diagnostic&, sources: const Source[:]) {
             }
         }
     }
+
+    for l in diag.labels {
+        if !l.primary {
+            let label_line = first_line(l.loc, sources[0].text);
+            format(out, "  ", sources[0].name);
+            if label_line != -1 {
+                format(out, ":", label_line);
+            }
+            format(out, ": ", l.text, "\n");
+        }
+    }
+
+    if diag.help.len > 0 {
+        format(out, "  help: ", diag.help, "\n");
+    }
 }
