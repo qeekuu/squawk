@@ -9,4 +9,5 @@ namespace squawk;
 import loc;
 import diag;
 import source;
+import sanitize;
 import render.text;

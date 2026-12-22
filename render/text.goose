@@ -10,6 +10,7 @@ import std;
 import loc;
 import diag;
 import source;
+import sanitize;
 
 fn first_line(loc: Loc, text: const u8[:]) -> i64 {
     match loc {
@@ -27,6 +28,10 @@ fn underline(out: u8[>..]&, line: const u8[:], col: i64, end_col: i64, text: con
     for b in line[..col - 1] {
         if b == '\t' {
             out.push('\t');
+        } else if b < 32 || b == 127 {
+            for i in ESCAPED_WIDTH {
+                out.push(' ');
+            }
         } else if (b & 0xC0) != 0x80 {
             out.push(' ');
         }
@@ -35,7 +40,9 @@ fn underline(out: u8[>..]&, line: const u8[:], col: i64, end_col: i64, text: con
     var chars = 0;
 
     for b in line[col - 1..end_col - 1] {
-        if (b & 0xC0) != 0x80 {
+        if b != '\t' && (b < 32 || b == 127) {
+            chars += ESCAPED_WIDTH;
+        } else if (b & 0xC0) != 0x80 {
             chars++;
         }
     }
@@ -46,7 +53,8 @@ fn underline(out: u8[>..]&, line: const u8[:], col: i64, end_col: i64, text: con
     }
 
     if text.len > 0 {
-        format(out, " ", text);
+        out.push(' ');
+        sanitize(out, text);
     }
     out.push('\n');
 }
@@ -73,7 +81,7 @@ fn render(out: u8[>..]&, diag: const Diagnostic&, sources: const Source[:]) {
     for l in diag.labels {
         if l.primary {
             line = first_line(l.loc, sources[0].text);
-            format(out, sources[0].name);
+            sanitize(out, sources[0].name);
             if line != -1 {
                 format(out, ":", line);
             }
@@ -87,11 +95,14 @@ fn render(out: u8[>..]&, diag: const Diagnostic&, sources: const Source[:]) {
         Warning => "warning",
         Note => "note",
     };
-    format(out, name, ": ", diag.message, "\n");
+    format(out, name, ": ");
+    sanitize(out, diag.message);
+    out.push('\n');
 
     if line != -1 {
         let code = line_text(sources[0].text, line);
-        format(out, code, "\n");
+        sanitize(out, code);
+        out.push('\n');
         for l in diag.labels {
             if l.primary {
                 let col, end_col = columns(l.loc, sources[0].text, code);
@@ -104,15 +115,20 @@ fn render(out: u8[>..]&, diag: const Diagnostic&, sources: const Source[:]) {
     for l in diag.labels {
         if !l.primary {
             let label_line = first_line(l.loc, sources[0].text);
-            format(out, "  ", sources[0].name);
+            out.append("  ");
+            sanitize(out, sources[0].name);
             if label_line != -1 {
                 format(out, ":", label_line);
             }
-            format(out, ": ", l.text, "\n");
+            out.append(": ");
+            sanitize(out, l.text);
+            out.push('\n');
         }
     }
 
     if diag.help.len > 0 {
-        format(out, "  help: ", diag.help, "\n");
+        out.append("  help: ");
+        sanitize(out, diag.help);
+        out.push('\n');
     }
 }

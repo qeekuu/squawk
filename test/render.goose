@@ -64,5 +64,14 @@ fn main() {
     };
     squawk::render(out, with_notes, sources);
 
+    // Control bytes from the file are printed as \xNN, and the underline
+    // still lands under the "y" after them.
+    let unsafe_sources = [squawk::Source { name: "tab.txt", text: "x\x1b[2Jy := 5\n" }];
+    let control = squawk::Diagnostic {
+        message: "unexpected \x1b[2J",
+        labels:  [squawk::at_bytes(5, 1, "here")],
+    };
+    squawk::render(out, control, unsafe_sources);
+
     write_stdout(out);
 }
