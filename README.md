@@ -15,7 +15,7 @@ in the same format the Goose compiler uses for its own errors.
 
 ---
 
-> **Status: early development.** v0.1 works and is used by [tabfmt](https://github.com/qeekuu/tabfmt), but the API may still change before v1.0.
+> **Status: early development.** v0.2 works and is used by [tabfmt](https://github.com/qeekuu/tabfmt), but the API may still change before v1.0.
 
 ## Why
 
@@ -26,7 +26,7 @@ Goose programs tend to build error messages by hand, each in its own way, and th
 A guitar tab checker finds a line of the wrong length:
 
 ```goose
-import squawk from "qeekuu/squawk@v0.1.0";
+import squawk from "qeekuu/squawk@v0.2.0";
 import os;
 
 fn main() {
@@ -57,7 +57,7 @@ D|--2---|
 Add one line to the main file of your program:
 
 ```goose
-import squawk from "qeekuu/squawk@v0.1.0";
+import squawk from "qeekuu/squawk@v0.2.0";
 ```
 
 The compiler fetches the package with git the first time you run or build the program.
@@ -85,7 +85,7 @@ diags.error(squawk::Diagnostic {
 });
 ```
 
-A `Source` is the name and the text of the file the labels point into. v0.1 reports on one file at a time.
+A `Source` is the name and the text of the file the labels point into. For now, squawk reports on one file at a time.
 
 ### Pointing at a place
 
@@ -102,22 +102,44 @@ Each takes two more arguments: a note to print next to the place, and `primary`.
 
 `squawk::fatal(message)` prints `error: message` to stderr and exits with code 2, for problems such as a file that cannot be read. Pass another exit code as the second argument.
 
+### Colors
+
+Diagnostics can be in color on a terminal: errors in red, warnings in pink, and the underline with its note in green. To turn this on, import one more module and call `detect_terminal` at the start of `main`:
+
+```goose
+import squawk from "qeekuu/squawk@v0.2.0";
+import squawk.term.tty;
+
+fn main() {
+    squawk::detect_terminal();
+    // ...
+}
+```
+
+Output to a file or a pipe stays plain. As with the compiler, a non-empty `NO_COLOR` turns color off, and a `CLICOLOR_FORCE` other than 0 turns it on wherever the output goes, even without this module.
+
+The module calls `isatty` from the C library and has been tested on Linux only. Without the import, squawk calls no C code of its own.
+
 ## Design
 
 - **Compiler format.** Each message follows the layout `goose` itself uses, and JSON output will use the schema of `goose check --diagnostics json`, so tools that read one can read the other.
 - **Positions as data.** A label points at a range of bytes or at whole lines, and squawk works out the line and column.
 - **Errors and warnings are collected**, then printed to stderr together, with an exit code to match.
 - **Safe output.** Control characters from the input are escaped before they reach the terminal.
-- **No dependencies.** The core uses only the standard library and no FFI, so it works under `goose run`.
+- **No dependencies.** squawk uses only the standard library, and everything works under `goose run`. Only the optional terminal detection calls the C library.
 
 squawk does not define an error type or propagate errors. Goose already has `return ... from` and the `exception` module for that.
 
 ## Roadmap
 
 - [x] **v0.1**: positions, text output, collecting errors and warnings
-- [ ] **v0.2**: JSON output, colors
-- [ ] **v0.3**: adapters for errors from other libraries, such as the standard `csv` module
-- [ ] **v0.4**: graphical output with several labels per line
+- [x] **v0.2**: colors
+
+Later, when a program needs them:
+
+- JSON output
+- adapters for errors from other libraries, such as the standard `csv` module
+- graphical output with several labels per line
 
 The first user is [tabfmt](https://github.com/qeekuu/tabfmt), a guitar tab tool.
 
