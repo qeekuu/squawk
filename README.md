@@ -26,7 +26,7 @@ Goose programs tend to build error messages by hand, each in its own way, and th
 A guitar tab checker finds a line of the wrong length:
 
 ```goose
-import squawk from "qeekuu/squawk@v0.2.0";
+import squawk from "qeekuu/squawk@v0.2.1";
 import os;
 
 fn main() {
@@ -57,7 +57,7 @@ D|--2---|
 Add one line to the main file of your program:
 
 ```goose
-import squawk from "qeekuu/squawk@v0.2.0";
+import squawk from "qeekuu/squawk@v0.2.1";
 ```
 
 The compiler fetches the package with git the first time you run or build the program.
@@ -96,7 +96,7 @@ A `Source` is the name and the text of the file the labels point into. For now, 
 | `at_bytes(start, len)` | a range of bytes, counted from 0 |
 | `at_slice(text, part)` | a slice of `text`, such as one from `each_split`; `text` must be the array itself, not a slice of it |
 
-Each takes two more arguments: a note to print next to the place, and `primary`. The primary label is shown with its line of source. A label with `primary` set to `false` is listed below it with its file and line.
+Each takes two more arguments: a note to print next to the place, and `primary`. The first primary label is shown with its line of source. The others, and those with `primary` set to `false`, are listed below it with their file and line.
 
 ### Stopping at once
 
@@ -107,7 +107,7 @@ Each takes two more arguments: a note to print next to the place, and `primary`.
 Diagnostics can be in color on a terminal: errors in red, warnings in pink, and the underline with its note in green. To turn this on, import one more module and call `detect_terminal` at the start of `main`:
 
 ```goose
-import squawk from "qeekuu/squawk@v0.2.0";
+import squawk from "qeekuu/squawk@v0.2.1";
 import squawk.term.tty;
 
 fn main() {

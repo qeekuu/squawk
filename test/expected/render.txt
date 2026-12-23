@@ -31,3 +31,17 @@ ab
 crlf.txt:1: error: past the line
 ab
   ^
+song.txt:5: error: repeated string
+D|--2---|
+^~~~~~~~~ here
+  song.txt:2: first here
+song.txt:99: error: no such line
+  song.txt:99: this line
+song.txt: error: empty
+  song.txt: nothing in it
+more.txt:1: error: indented
+		foo
+		^~~ this line
+more.txt:2: error: unexpected \xc2\x9b2J
+x\xc2\x9b31my
+            ^ here

@@ -13,7 +13,9 @@ struct Source {
     text: const u8[:],
 }
 
-fn line_text(text: const u8[:], line: i64) -> const u8[:] {
+// The line without its line break, and whether text has that line. The place
+// after a final "\n" is an empty line, as in the Goose compiler's diagnostics.
+fn line_text(text: const u8[:], line: i64) -> const u8[:], bool {
     var line_number = 1;
     var line_start = 0;
 
@@ -22,9 +24,9 @@ fn line_text(text: const u8[:], line: i64) -> const u8[:] {
             if line_number == line {
                 let l = text[line_start..i];
                 if ends_with(l, "\r") {
-                    return l[..l.len - 1];
+                    return l[..l.len - 1], true;
                 } else {
-                    return l;
+                    return l, true;
                 }
             }
             line_number++;
@@ -33,8 +35,8 @@ fn line_text(text: const u8[:], line: i64) -> const u8[:] {
     }
 
     if line_number == line {
-        return text[line_start..];
+        return text[line_start..], true;
     } else {
-        return "";
+        return "", false;
     }
 }

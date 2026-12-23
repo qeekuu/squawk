@@ -7,3 +7,9 @@ true
 \x1b[1;38;5;205mtext\x1b[0m
 \x1b[1;36mtext\x1b[0m
 text
+\x1b[1msong.txt:2: \x1b[0m\x1b[1;31merror: \x1b[0m\x1b[1mlength 9\x1b[0m
+cd
+\x1b[1;32m^~ this line\x1b[0m
+  song.txt:1: first
+  help: add a dash
+

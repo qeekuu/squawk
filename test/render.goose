@@ -103,5 +103,42 @@ fn main() {
     };
     squawk::render(out, past, crlf_sources);
 
+    // Two primary labels: the second one is listed, not lost.
+    let two = squawk::Diagnostic {
+        message: "repeated string",
+        labels:  [squawk::at_line(5, "here"), squawk::at_line(2, "first here")],
+    };
+    squawk::render(out, two, sources);
+
+    // A line the file does not have: no source, but the note stays.
+    let missing = squawk::Diagnostic {
+        message: "no such line",
+        labels:  [squawk::at_line(99, "this line")],
+    };
+    squawk::render(out, missing, sources);
+
+    // A note about the file as a whole.
+    let file_note = squawk::Diagnostic {
+        message: "empty",
+        labels:  [squawk::Label { loc: squawk::Loc.File, text: "nothing in it" }],
+    };
+    squawk::render(out, file_note, sources);
+
+    // An indented line: the underline starts at its text.
+    let more_sources = [squawk::Source { name: "more.txt", text: "\t\tfoo\nx\xc2\x9b31my\n" }];
+    let indented = squawk::Diagnostic {
+        message: "indented",
+        labels:  [squawk::at_line(1, "this line")],
+    };
+    squawk::render(out, indented, more_sources);
+
+    // U+009B is one control character of two bytes, both escaped, and the
+    // underline still lands under the "y" after it.
+    let two_bytes = squawk::Diagnostic {
+        message: "unexpected \xc2\x9b2J",
+        labels:  [squawk::at_bytes(12, 1, "here")],
+    };
+    squawk::render(out, two_bytes, more_sources);
+
     write_stdout(out);
 }

@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: Apache-2.0
 
 import squawk from "..";
+import std;
 
 fn show(s: squawk::Severity, color: bool) {
     var out: u8[>..] = [];
@@ -32,4 +33,19 @@ fn main() {
 
     // Without color, only the text is left.
     show(squawk::Severity.Error, false);
+
+    // A whole diagnostic: the place, the severity, the message and the
+    // underline are painted, the source and the other labels are not.
+    let d = squawk::Diagnostic {
+        message: "length 9",
+        help:    "add a dash",
+        labels:  [squawk::at_line(2, "this line"), squawk::at_line(1, "first", false)],
+    };
+    var out: u8[>..] = [];
+    squawk::render(out, d, [squawk::Source { name: "song.txt", text: "ab\ncd\n" }], true);
+    each_split(out, '\n') {
+        var visible: u8[>..] = [];
+        squawk::sanitize(visible, it);
+        print(visible);
+    };
 }

@@ -14,8 +14,7 @@
 
 cd "$(dirname "$0")/.." || exit 2
 
-# Colours would change the output, so turn them off (squawk will read
-# NO_COLOR once it has colours).
+# Colors would change the output, so turn them off.
 export NO_COLOR=1
 
 failures=0

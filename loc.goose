@@ -3,7 +3,7 @@
 // Where a diagnostic points in a source text: a byte range, a range of
 // lines and columns, whole lines, or the file as a whole. Lines and columns
 // count from 1, and a column counts bytes, as in the Goose compiler's own
-// diagnostics (docs/command_line.md §6).
+// diagnostics (Goose's docs/command_line.md §6).
 
 namespace squawk;
 
