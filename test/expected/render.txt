@@ -19,3 +19,15 @@ D|--2---|
 tab.txt:1: error: unexpected \x1b[2J
 x\x1b[2Jy := 5
         ^ here
+crlf.txt:1: error: line break
+ab
+  ^
+crlf.txt:1: error: before the text
+ab
+^
+crlf.txt:1: error: negative length
+ab
+ ^
+crlf.txt:1: error: past the line
+ab
+  ^

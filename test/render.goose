@@ -73,5 +73,35 @@ fn main() {
     };
     squawk::render(out, control, unsafe_sources);
 
+    // The "\n" of a CRLF line: the underline goes right after the line, as
+    // the "\r" is not shown.
+    let crlf_sources = [squawk::Source { name: "crlf.txt", text: "ab\r\ncd" }];
+    let line_break = squawk::Diagnostic {
+        message: "line break",
+        labels:  [squawk::at_bytes(3, 1)],
+    };
+    squawk::render(out, line_break, crlf_sources);
+
+    // A place before the text: its first byte is shown instead.
+    let before = squawk::Diagnostic {
+        message: "before the text",
+        labels:  [squawk::at_bytes(-1, 1)],
+    };
+    squawk::render(out, before, crlf_sources);
+
+    // Columns that make no sense still give an underline: a negative length,
+    // and a range past the end of its line.
+    let negative = squawk::Diagnostic {
+        message: "negative length",
+        labels:  [squawk::at_bytes(1, -3)],
+    };
+    squawk::render(out, negative, crlf_sources);
+
+    let past = squawk::Diagnostic {
+        message: "past the line",
+        labels:  [squawk::Label { loc: squawk::Loc.Range { line: 1, col: 9, end_line: 1, end_col: 12 } }],
+    };
+    squawk::render(out, past, crlf_sources);
+
     write_stdout(out);
 }

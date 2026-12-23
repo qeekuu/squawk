@@ -32,7 +32,7 @@ fn format(out: u8[>..]&, loc: Loc) {
 }
 
 fn line_col(text: u8[:], offset: i64) -> i64, i64 {
-    let end = min(offset, text.len);
+    let end = clamp(offset, 0, text.len);
     var line_number = 1;
     var line_start = 0;
 

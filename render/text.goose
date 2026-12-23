@@ -26,7 +26,12 @@ fn first_line(loc: Loc, text: const u8[:]) -> i64 {
 }
 
 fn underline(out: u8[>..]&, line: const u8[:], col: i64, end_col: i64, text: const u8[:], color: bool = false) {
-    for b in line[..col - 1] {
+    // A place outside the line is moved to its nearest end. The "\n" of a CRLF
+    // line is one, as `line` comes without its "\r".
+    let start = clamp(col, 1, line.len + 1);
+    let end = clamp(end_col, start, line.len + 1);
+
+    for b in line[..start - 1] {
         if b == '\t' {
             out.push('\t');
         } else if control(b) {
@@ -40,7 +45,7 @@ fn underline(out: u8[>..]&, line: const u8[:], col: i64, end_col: i64, text: con
 
     var chars = 0;
 
-    for b in line[col - 1..end_col - 1] {
+    for b in line[start - 1..end - 1] {
         if control(b) {
             chars += ESCAPED_WIDTH;
         } else if (b & 0xC0) != 0x80 {
@@ -72,7 +77,7 @@ fn columns(loc: Loc, text: const u8[:], line: const u8[:]) -> i64, i64 {
             return r.col, line.len + 1;
         },
         Bytes b => {
-            let l, col = line_col(text, b.start);
+            let _, col = line_col(text, b.start);
             return col, min(col + b.len, line.len + 1);
         },
         File => { return 1, 1; },
