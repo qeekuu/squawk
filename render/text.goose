@@ -85,9 +85,10 @@ fn columns(loc: Loc, text: const u8[:], line: const u8[:]) -> i64, i64 {
 }
 
 fn render(out: u8[>..]&, diag: const Diagnostic&, sources: const Source[:], color: bool = false) {
+    // Without a source there is no file or line to show, only the message.
     var line = -1;
     for l in diag.labels {
-        if l.primary {
+        if l.primary && sources.len > 0 {
             line = first_line(l.loc, sources[0].text);
             paint(out, BOLD, color);
             sanitize(out, sources[0].name);
@@ -122,7 +123,7 @@ fn render(out: u8[>..]&, diag: const Diagnostic&, sources: const Source[:], colo
     }
 
     for l in diag.labels {
-        if !l.primary {
+        if !l.primary && sources.len > 0 {
             let label_line = first_line(l.loc, sources[0].text);
             out.append("  ");
             sanitize(out, sources[0].name);

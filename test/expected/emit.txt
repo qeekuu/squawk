@@ -5,3 +5,5 @@ B|--1---|
 song.txt:1: warning: no title
 e|---0---|
 ^~~~~~~~~~
+error: no source
+  help: pass the file to emit
