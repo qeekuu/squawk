@@ -12,9 +12,12 @@ import std;
 // printed as \xNN, four characters in place of one byte.
 const ESCAPED_WIDTH = 4;
 
+// Whether b is a control byte, which sanitize escapes: any but the tab.
+fn control(b: u8) -> bool { b != '\t' && (b < 32 || b == 127) }
+
 fn sanitize(out: u8[>..]&, s: const u8[:]) {
     for b in s {
-        if b != '\t' && (b < 32 || b == 127) {
+        if control(b) {
             out.append("\\x");
             format_int(out, b, 16, 2, '0');
         } else {

@@ -15,13 +15,13 @@ import color;
 
 fn first_line(loc: Loc, text: const u8[:]) -> i64 {
     match loc {
-        Lines l => { return l.first },
-        Range r => { return r.line },
+        Lines l => l.first,
+        Range r => r.line,
         Bytes b => {
-            let line, col = line_col(text, b.start);
-            return line;
+            let line, _ = line_col(text, b.start);
+            line
         },
-        File => { return -1 },
+        File => -1,
     }
 }
 
@@ -29,7 +29,7 @@ fn underline(out: u8[>..]&, line: const u8[:], col: i64, end_col: i64, text: con
     for b in line[..col - 1] {
         if b == '\t' {
             out.push('\t');
-        } else if b < 32 || b == 127 {
+        } else if control(b) {
             for i in ESCAPED_WIDTH {
                 out.push(' ');
             }
@@ -41,7 +41,7 @@ fn underline(out: u8[>..]&, line: const u8[:], col: i64, end_col: i64, text: con
     var chars = 0;
 
     for b in line[col - 1..end_col - 1] {
-        if b != '\t' && (b < 32 || b == 127) {
+        if control(b) {
             chars += ESCAPED_WIDTH;
         } else if (b & 0xC0) != 0x80 {
             chars++;

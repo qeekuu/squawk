@@ -32,7 +32,7 @@ fn at_line(line: i64, text: const u8[:] = "", primary: bool = true) -> Label {
     return Label {
         loc:     Loc.Lines { first: line, last: line },
         primary: primary,
-        text:    str(text),
+        text:    text,
     };
 }
 
@@ -40,7 +40,7 @@ fn at_bytes(start: i64, len: i64, text: const u8[:] = "", primary: bool = true) 
     return Label {
         loc:     Loc.Bytes { start: start, len: len },
         primary: primary,
-        text:    str(text),
+        text:    text,
     };
 }
 
@@ -48,7 +48,7 @@ fn at_lines(first: i64, last: i64, text: const u8[:] = "", primary: bool = true)
     return Label {
         loc:     Loc.Lines { first: first, last: last },
         primary: primary,
-        text:    str(text),
+        text:    text,
     };
 }
 
@@ -62,7 +62,7 @@ fn at_slice(src, part: const u8[:], text: const u8[:] = "", primary: bool = true
     return Label {
         loc:     loc,
         primary: primary,
-        text:    str(text),
+        text:    text,
     };
 }
 

@@ -16,7 +16,7 @@ enum Loc {
     File,
 }
 
-fn format_loc(out: u8[>..]&, loc: Loc) {
+fn format(out: u8[>..]&, loc: Loc) {
     match loc {
         Bytes b => format(out, "bytes ", b.start, "..", b.start + b.len),
         Range r => format(out, r.line, ":", r.col, "-", r.end_line, ":", r.end_col),

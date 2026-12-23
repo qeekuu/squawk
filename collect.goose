@@ -30,11 +30,12 @@ fn warning(diags: Diagnostics&, d: Diagnostic) {
 
 // The short forms, for a diagnostic that is only a message and its labels.
 fn error(diags: Diagnostics&, message: const u8[:], labels: Label[] = []) {
-    diags.error(Diagnostic { message: str(message), labels: copy(labels) });
+    diags.items.push(Diagnostic { message: message, labels: copy(labels) });
+    diags.errors += 1;
 }
 
 fn warning(diags: Diagnostics&, message: const u8[:], labels: Label[] = []) {
-    diags.warning(Diagnostic { message: str(message), labels: copy(labels) });
+    diags.items.push(Diagnostic { severity: Severity.Warning, message: message, labels: copy(labels) });
 }
 
 fn exit_code(diags: const Diagnostics&) -> i64 {
@@ -60,7 +61,7 @@ fn emit(diags: const Diagnostics&, sources: const Source[:]) {
 // Reports an error that stops the program, such as a file that cannot be
 // read, and exits with code. Like exit, it never returns.
 fn fatal(message: const u8[:], code: i64 = 2) {
-    let d = Diagnostic { message: str(message) };
+    let d = Diagnostic { message: message };
     var out: u8[>..] = [];
     render(out, d, [], color_enabled());
     write_stderr(out);

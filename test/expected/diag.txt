@@ -1,8 +1,8 @@
-squawk::Label { Lines { 3, 3 }, true, "this line" }
-squawk::Label { Bytes { 14, 5 }, true, "" }
-squawk::Label { Lines { 3, 5 }, true, "" }
-squawk::Label { Bytes { 4, 2 }, true, "cd" }
-squawk::Label { Loc.File, true, "" }
+squawk::Label { line 3, true, "this line" }
+squawk::Label { bytes 14..19, true, "" }
+squawk::Label { lines 3-5, true, "" }
+squawk::Label { bytes 4..6, true, "cd" }
+squawk::Label { whole file, true, "" }
 error: length 9, expected 10
 got: error: length 9, expected 10
 error: no labels
