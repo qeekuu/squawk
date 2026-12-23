@@ -1,0 +1,9 @@
+false
+true
+false
+true
+true
+\x1b[1;31mtext\x1b[0m
+\x1b[1;38;5;205mtext\x1b[0m
+\x1b[1;36mtext\x1b[0m
+text

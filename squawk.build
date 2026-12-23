@@ -1,0 +1,2 @@
+// The C library that term/tty.goose calls.
+dylibs_linux = ["libc=libc.so.6"];

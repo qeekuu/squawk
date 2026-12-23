@@ -9,6 +9,7 @@ namespace squawk;
 import os;
 import diag;
 import source;
+import color;
 import render.text;
 
 root struct Diagnostics {
@@ -51,7 +52,7 @@ fn emit(diags: const Diagnostics&, sources: const Source[:]) {
         if out.len > 0 {
             out.push('\n');
         }
-        render(out, d, sources);
+        render(out, d, sources, color_enabled());
     }
     write_stderr(out);
 }
@@ -60,7 +61,8 @@ fn emit(diags: const Diagnostics&, sources: const Source[:]) {
 // read, and exits with code. Like exit, it never returns.
 fn fatal(message: const u8[:], code: i64 = 2) {
     let d = Diagnostic { message: str(message) };
-    let text = str(d, "\n");
-    write_stderr(text);
+    var out: u8[>..] = [];
+    render(out, d, [], color_enabled());
+    write_stderr(out);
     exit(code);
 }
